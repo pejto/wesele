@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator kosztów wesela</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<style>
+  :root {
+    --bg: #f7f3ef; --card: #fff; --accent: #b8956a; --accent2: #8d6e4a;
+    --text: #2d2d2d; --muted: #666; --border: #e6ddd4; --ok: #3d6b4f;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1 { text-align: center; font-weight: 500; margin: 10px 0 4px; color: #5a4636; }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
+  .top-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 700px) { .top-bar { grid-template-columns: 1fr; } }
+  input, select, button, textarea { font-size: 1rem; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); }
+  input[type="text"], input[type="number"], textarea { width: 100%; }
+  textarea { resize: vertical; min-height: 50px; font-family: inherit; }
+  .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 3px 14px rgba(0,0,0,.05); border: 1px solid var(--border); }
+  .category { margin-bottom: 8px; }
+  .category h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--accent2); display: flex; justify-content: space-between; align-items: center; }
+  .comment-field { margin-bottom: 12px; }
+  .comment-field label { font-size: 0.85rem; color: #777; display: block; margin-bottom: 4px; }
+  .headers { display: grid; grid-template-columns: 28px 1fr 110px 120px 90px 36px; gap: 8px; font-size: 0.78rem; color: #888; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; padding: 0 4px; }
+  .item { display: grid; grid-template-columns: 28px 1fr 110px 120px 90px 36px; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 0.95rem; }
+  @media (max-width: 700px) {
+    .headers, .item { grid-template-columns: 28px 1fr 70px 80px 70px 32px; gap: 6px; font-size: 0.75rem; }
+  }
+  .item input[type="number"] { padding: 8px; }
+  .qty-wrap { display: flex; gap: 4px; align-items: center; }
+  .qty-wrap input { flex: 1; }
+  .link-btn { background: #f0e8df; border: 1px solid #ddd; border-radius: 6px; width: 32px; height: 36px; cursor: pointer; font-size: 1rem; padding: 0; }
+  .link-btn.active { background: #d4c4a8; border-color: #b8956a; }
+  .item .sub { text-align: right; font-weight: 500; color: #444; }
+  .add-btn { background: #f0e8df; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+  .del-btn { background: none; border: none; color: #c55; cursor: pointer; font-size: 1.2rem; }
+  .total-panel { position: sticky; bottom: 12px; background: white; border-radius: 14px; padding: 16px 20px; box-shadow: 0 -4px 20px rgba(0,0,0,.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border: 1px solid var(--border); }
+  .total-amount { font-size: 1.8rem; font-weight: 600; color: var(--ok); }
+  .btn-pdf { background: var(--accent); color: white; border: none; padding: 12px 22px; border-radius: 10px; font-weight: 500; cursor: pointer; }
+  .btn-pdf:hover { background: var(--accent2); }
+  .note { font-size: 0.8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Kalkulator kosztów wesela</h1>
+  <p class="subtitle">Wpisuj własne ceny i ilości • suwak aktualizuje powiązane pozycje • generuj PDF</p>
+
+  <div class="top-bar">
+    <input type="text" id="eventName" placeholder="Nazwa miejsca / sali (np. Kamieniczka)" value="">
+    <input type="text" id="eventDate" placeholder="Data wesela (np. 15.06.2026)">
+    <div>
+      <label style="font-size:0.85rem;color:#666;">Liczba gości: <strong id="guestsLabel">100</strong></label>
+      <input type="range" id="guests" min="20" max="250" value="100" style="width:100%;">
+    </div>
+  </div>
+
+  <div id="categories"></div>
+
+  <div class="total-panel">
+    <div>
+      <div class="note">Suma zaznaczonych pozycji</div>
+      <div class="total-amount" id="grandTotal">0 zł</div>
+    </div>
+    <button class="btn-pdf" onclick="generatePDF()">Generuj PDF z podsumowaniem</button>
+  </div>
+</div>
+
+<script>
+const defaultCategories = [
+  {
+    name: "Sala i catering",
+    comment: "",
+    items: [
+      { name: "Menu / talerzyk", price: 350, qty: 100, linkToGuests: true },
+      { name: "Noclegi", price: 120, qty: 50, linkToGuests: false },
+      { name: "Poprawiny / obiad", price: 120, qty: 70, linkToGuests: false },
+      { name: "Słodki stół", price: 50, qty: 100, linkToGuests: true },
+      { name: "Ciasto na sztuki / blachy", price: 25, qty: 100, linkToGuests: true },
+      { name: "Korkowe", price: 10, qty: 100, linkToGuests: true },
+    ]
+  },
+  {
+    name: "Napoje i alkohol",
+    comment: "",
+    items: [
+      { name: "Pakiet napojów (sala)", price: 45, qty: 100, linkToGuests: true },
+      { name: "Wódka (własna)", price: 30, qty: 100, linkToGuests: true },
+      { name: "Wino", price: 25, qty: 50, linkToGuests: false },
+      { name: "Sok / woda", price: 4, qty: 100, linkToGuests: true },
+    ]
+  },
+  {
+    name: "Ubrania",
+    comment: "",
+    items: [
+      { name: "Suknia ślubna", price: 5000, qty: 1, linkToGuests: false },
+      { name: "Garnitur / smoking", price: 2500, qty: 1, linkToGuests: false },
+      { name: "Dodatki (welon, biżuteria, buty...)", price: 1500, qty: 1, linkToGuests: false },
+      { name: "Ubrania świadków / druhen", price: 800, qty: 4, linkToGuests: false },
+    ]
+  },
+  {
+    name: "Kościół / ceremonia",
+    comment: "",
+    items: [
+      { name: "Ofiara / opłata kościelna", price: 800, qty: 1, linkToGuests: false },
+      { name: "Organista / muzyka kościelna", price: 400, qty: 1, linkToGuests: false },
+      { name: "Dekoracja kościoła", price: 1500, qty: 1, linkToGuests: false },
+      { name: "Kwiaty na ołtarz", price: 600, qty: 1, linkToGuests: false },
+    ]
+  },
+  {
+    name: "Obsługa",
+    comment: "",
+    items: [
+      { name: "Fotograf", price: 4500, qty: 1, linkToGuests: false },
+      { name: "Kamerzysta", price: 3500, qty: 1, linkToGuests: false },
+      { name: "DJ / zespół", price: 5000, qty: 1, linkToGuests: false },
+      { name: "Animator / wodzirej", price: 1500, qty: 1, linkToGuests: false },
+      { name: "Kelnerzy / obsługa dodatkowa", price: 2000, qty: 1, linkToGuests: false },
+    ]
+  },
+  {
+    name: "Dekoracje i kwiaty",
+    comment: "",
+    items: [
+      { name: "Dekoracja sali", price: 4000, qty: 1, linkToGuests: false },
+      { name: "Bukiet ślubny + butonierki", price: 600, qty: 1, linkToGuests: false },
+      { name: "Kwiaty na stoły", price: 1500, qty: 1, linkToGuests: false },
+    ]
+  },
+  {
+    name: "Inne",
+    comment: "",
+    items: [
+      { name: "Zaproszenia + papeteria", price: 800, qty: 1, linkToGuests: false },
+      { name: "Transport (auta, bus)", price: 1500, qty: 1, linkToGuests: false },
+      { name: "Tort weselny", price: 1200, qty: 1, linkToGuests: false },
+      { name: "Prezenty dla gości", price: 15, qty: 100, linkToGuests: true },
+      { name: "Rezerwa / niespodzianki", price: 2000, qty: 1, linkToGuests: false },
+    ]
+  }
+];
+
+let categories = JSON.parse(JSON.stringify(defaultCategories));
+
+function render() {
+  const container = document.getElementById('categories');
+  container.innerHTML = '';
+  const guests = +document.getElementById('guests').value;
+  document.getElementById('guestsLabel').textContent = guests;
+
+  categories.forEach((cat, ci) => {
+    const div = document.createElement('div');
+    div.className = 'card category';
+    div.innerHTML = `
+      <h3>${cat.name} <button class="add-btn" onclick="addItem(${ci})">+ dodaj pozycję</button></h3>
+      <div class="comment-field">
+        <label>Komentarz do kategorii</label>
+        <textarea placeholder="Np. uwagi do oferty, warunki, uwagi własne..." oninput="updateComment(${ci}, this.value)">${cat.comment || ''}</textarea>
+      </div>
+      <div class="headers">
+        <div></div>
+        <div>Pozycja</div>
+        <div>Cena</div>
+        <div>Ilość</div>
+        <div style="text-align:right">Suma</div>
+        <div></div>
+      </div>
+    `;
+
+    cat.items.forEach((item, ii) => {
+      const qty = item.qty || 0;
+      const sub = (item.price || 0) * qty * (item.enabled !== false ? 1 : 0);
+      const isLinked = item.linkToGuests === true;
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = `
+        <input type="checkbox" ${item.enabled !== false ? 'checked' : ''} onchange="toggle(${ci},${ii},this.checked)">
+        <input type="text" value="${item.name}" onchange="updateName(${ci},${ii},this.value)">
+        <input type="number" value="${item.price || 0}" min="0" step="1" onchange="updatePrice(${ci},${ii},this.value)">
+        <div class="qty-wrap">
+          <input type="number" value="${qty}" min="0" step="1" onchange="updateQty(${ci},${ii},this.value)">
+          <button class="link-btn ${isLinked ? 'active' : ''}" onclick="toggleLink(${ci},${ii})" title="${isLinked ? 'Powiązane z liczbą gości' : 'Kliknij, aby powiązać z liczbą gości'}">↺</button>
+        </div>
+        <div class="sub">${sub.toLocaleString('pl-PL')} zł</div>
+        <button class="del-btn" onclick="removeItem(${ci},${ii})" title="Usuń">×</button>
+      `;
+      div.appendChild(row);
+    });
+    container.appendChild(div);
+  });
+
+  updateTotal();
+}
+
+function updateTotal() {
+  let total = 0;
+  categories.forEach(cat => {
+    cat.items.forEach(item => {
+      if (item.enabled === false) return;
+      const qty = item.qty || 0;
+      total += (item.price || 0) * qty;
+    });
+  });
+  document.getElementById('grandTotal').textContent = total.toLocaleString('pl-PL') + ' zł';
+}
+
+function toggle(ci, ii, checked) { categories[ci].items[ii].enabled = checked; render(); }
+function updateName(ci, ii, val) { categories[ci].items[ii].name = val; }
+function updatePrice(ci, ii, val) { categories[ci].items[ii].price = +val || 0; render(); }
+function updateQty(ci, ii, val) {
+  categories[ci].items[ii].qty = +val || 0;
+  categories[ci].items[ii].linkToGuests = false; // ręczne wpisanie odłącza od suwaka
+  render();
+}
+function toggleLink(ci, ii) {
+  const item = categories[ci].items[ii];
+  item.linkToGuests = !item.linkToGuests;
+  if (item.linkToGuests) {
+    item.qty = +document.getElementById('guests').value;
+  }
+  render();
+}
+function updateComment(ci, val) { categories[ci].comment = val; }
+function removeItem(ci, ii) { categories[ci].items.splice(ii, 1); render(); }
+function addItem(ci) {
+  categories[ci].items.push({ name: "Nowa pozycja", price: 0, qty: 1, linkToGuests: false, enabled: true });
+  render();
+}
+
+document.getElementById('guests').addEventListener('input', () => {
+  const guests = +document.getElementById('guests').value;
+  // aktualizuj wszystkie powiązane pozycje
+  categories.forEach(cat => {
+    cat.items.forEach(item => {
+      if (item.linkToGuests) item.qty = guests;
+    });
+  });
+  render();
+});
+
+render();
+
+function generatePDF() {
+  const guests = document.getElementById('guests').value;
+  const name = document.getElementById('eventName').value || 'Wesele';
+  const date = document.getElementById('eventDate').value || '';
+
+  const content = [
+    { text: 'Podsumowanie kosztów wesela', style: 'header' },
+    { text: `Miejsce: ${name}`, margin: [0, 10, 0, 2] },
+    date ? { text: `Data: ${date}`, margin: [0, 0, 0, 2] } : {},
+    { text: `Liczba gości: ${guests}`, margin: [0, 0, 0, 15] }
+  ];
+
+  let grand = 0;
+
+  categories.forEach(cat => {
+    const items = cat.items.filter(i => i.enabled !== false);
+    if (items.length === 0 && !cat.comment) return;
+
+    content.push({ text: cat.name, style: 'subheader', margin: [0, 14, 0, 4] });
+
+    if (cat.comment && cat.comment.trim()) {
+      content.push({
+        text: cat.comment,
+        italics: true,
+        color: '#555',
+        margin: [10, 0, 0, 6],
+        fontSize: 9
+      });
+    }
+
+    items.forEach(item => {
+      const qty = item.qty || 0;
+      const sub = (item.price || 0) * qty;
+      grand += sub;
+
+      content.push({
+        columns: [
+          { text: item.name, width: '*' },
+          { text: `${qty} × ${item.price} zł = ${sub.toLocaleString('pl-PL')} zł`, width: 'auto', alignment: 'right' }
+        ],
+        margin: [10, 1, 0, 1]
+      });
+    });
+  });
+
+  content.push({
+    text: `RAZEM: ${grand.toLocaleString('pl-PL')} zł`,
+    style: 'total',
+    margin: [0, 20, 0, 5]
+  });
+
+  content.push({
+    text: `Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}`,
+    style: 'footer'
+  });
+
+  const docDefinition = {
+    content: content,
+    styles: {
+      header: { fontSize: 18, bold: true, margin: [0, 0, 0, 10] },
+      subheader: { fontSize: 13, bold: true, color: '#5a4636' },
+      total: { fontSize: 16, bold: true, color: '#3d6b4f' },
+      footer: { fontSize: 9, color: '#666', italics: true }
+    },
+    defaultStyle: { fontSize: 10 }
+  };
+
+  pdfMake.createPdf(docDefinition).download(`koszty-wesela-${name.replace(/\s+/g, '-')}.pdf`);
+}
+</script>
+</body>
+</html>
