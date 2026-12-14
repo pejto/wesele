@@ -12,37 +12,70 @@
     --text: #2d2d2d; --muted: #666; --border: #e6ddd4; --ok: #3d6b4f;
   }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 12px; }
   .container { max-width: 1100px; margin: 0 auto; }
-  h1 { text-align: center; font-weight: 500; margin: 10px 0 4px; color: #5a4636; }
-  .subtitle { text-align: center; color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
-  .top-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  h1 { text-align: center; font-weight: 500; margin: 8px 0 4px; color: #5a4636; font-size: 1.4rem; }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 20px; font-size: 0.9rem; }
+  .top-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
   @media (max-width: 700px) { .top-bar { grid-template-columns: 1fr; } }
   input, select, button, textarea { font-size: 1rem; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); }
   input[type="text"], input[type="number"], textarea { width: 100%; }
-  textarea { resize: vertical; min-height: 50px; font-family: inherit; }
-  .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 3px 14px rgba(0,0,0,.05); border: 1px solid var(--border); }
-  .category { margin-bottom: 8px; }
-  .category h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--accent2); display: flex; justify-content: space-between; align-items: center; }
+  textarea { resize: vertical; min-height: 48px; font-family: inherit; }
+  .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 3px 14px rgba(0,0,0,.05); border: 1px solid var(--border); }
+  .category h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--accent2); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .comment-field { margin-bottom: 12px; }
   .comment-field label { font-size: 0.85rem; color: #777; display: block; margin-bottom: 4px; }
-  .headers { display: grid; grid-template-columns: 28px 1fr 110px 120px 90px 36px; gap: 8px; font-size: 0.78rem; color: #888; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; padding: 0 4px; }
-  .item { display: grid; grid-template-columns: 28px 1fr 110px 120px 90px 36px; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 0.95rem; }
-  @media (max-width: 700px) {
-    .headers, .item { grid-template-columns: 28px 1fr 70px 80px 70px 32px; gap: 6px; font-size: 0.75rem; }
+
+  /* Desktop headers + items */
+  .headers, .item {
+    display: grid;
+    grid-template-columns: 32px 1fr 100px 130px 90px 36px;
+    gap: 8px;
+    align-items: center;
   }
+  .headers { font-size: 0.75rem; color: #888; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; padding: 0 2px; }
+  .item { margin-bottom: 8px; font-size: 0.95rem; }
+
+  /* Mobile layout */
+  @media (max-width: 680px) {
+    .headers { display: none; } /* ukrywamy nagłówki na telefonie */
+    .item {
+      display: block;
+      background: #faf8f5;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #eee;
+    }
+    .item-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .item-top input[type="text"] { flex: 1; font-weight: 500; }
+    .item-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .item-bottom label { font-size: 0.7rem; color: #888; display: block; margin-bottom: 2px; }
+    .qty-wrap { display: flex; gap: 4px; }
+    .qty-wrap input { flex: 1; }
+  }
+
   .item input[type="number"] { padding: 8px; }
   .qty-wrap { display: flex; gap: 4px; align-items: center; }
   .qty-wrap input { flex: 1; }
-  .link-btn { background: #f0e8df; border: 1px solid #ddd; border-radius: 6px; width: 32px; height: 36px; cursor: pointer; font-size: 1rem; padding: 0; }
+  .link-btn { background: #f0e8df; border: 1px solid #ddd; border-radius: 6px; width: 32px; height: 36px; cursor: pointer; font-size: 1rem; padding: 0; flex-shrink: 0; }
   .link-btn.active { background: #d4c4a8; border-color: #b8956a; }
-  .item .sub { text-align: right; font-weight: 500; color: #444; }
+  .item .sub { text-align: right; font-weight: 600; color: #333; }
   .add-btn { background: #f0e8df; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
-  .del-btn { background: none; border: none; color: #c55; cursor: pointer; font-size: 1.2rem; }
-  .total-panel { position: sticky; bottom: 12px; background: white; border-radius: 14px; padding: 16px 20px; box-shadow: 0 -4px 20px rgba(0,0,0,.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border: 1px solid var(--border); }
-  .total-amount { font-size: 1.8rem; font-weight: 600; color: var(--ok); }
-  .btn-pdf { background: var(--accent); color: white; border: none; padding: 12px 22px; border-radius: 10px; font-weight: 500; cursor: pointer; }
-  .btn-pdf:hover { background: var(--accent2); }
+  .del-btn { background: none; border: none; color: #c55; cursor: pointer; font-size: 1.3rem; padding: 0 4px; }
+  .total-panel { position: sticky; bottom: 8px; background: white; border-radius: 14px; padding: 14px 16px; box-shadow: 0 -4px 20px rgba(0,0,0,.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border: 1px solid var(--border); }
+  .total-amount { font-size: 1.6rem; font-weight: 600; color: var(--ok); }
+  .btn-pdf { background: var(--accent); color: white; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 500; cursor: pointer; }
   .note { font-size: 0.8rem; color: var(--muted); }
 </style>
 </head>
@@ -67,7 +100,7 @@
       <div class="note">Suma zaznaczonych pozycji</div>
       <div class="total-amount" id="grandTotal">0 zł</div>
     </div>
-    <button class="btn-pdf" onclick="generatePDF()">Generuj PDF z podsumowaniem</button>
+    <button class="btn-pdf" onclick="generatePDF()">Generuj PDF</button>
   </div>
 </div>
 
@@ -155,6 +188,7 @@ function render() {
   container.innerHTML = '';
   const guests = +document.getElementById('guests').value;
   document.getElementById('guestsLabel').textContent = guests;
+  const isMobile = window.innerWidth <= 680;
 
   categories.forEach((cat, ci) => {
     const div = document.createElement('div');
@@ -163,17 +197,22 @@ function render() {
       <h3>${cat.name} <button class="add-btn" onclick="addItem(${ci})">+ dodaj pozycję</button></h3>
       <div class="comment-field">
         <label>Komentarz do kategorii</label>
-        <textarea placeholder="Np. uwagi do oferty, warunki, uwagi własne..." oninput="updateComment(${ci}, this.value)">${cat.comment || ''}</textarea>
-      </div>
-      <div class="headers">
-        <div></div>
-        <div>Pozycja</div>
-        <div>Cena</div>
-        <div>Ilość</div>
-        <div style="text-align:right">Suma</div>
-        <div></div>
+        <textarea placeholder="Uwagi do oferty, warunki..." oninput="updateComment(${ci}, this.value)">${cat.comment || ''}</textarea>
       </div>
     `;
+
+    if (!isMobile) {
+      div.innerHTML += `
+        <div class="headers">
+          <div></div>
+          <div>Pozycja</div>
+          <div>Cena</div>
+          <div>Ilość</div>
+          <div style="text-align:right">Suma</div>
+          <div></div>
+        </div>
+      `;
+    }
 
     cat.items.forEach((item, ii) => {
       const qty = item.qty || 0;
@@ -181,17 +220,45 @@ function render() {
       const isLinked = item.linkToGuests === true;
       const row = document.createElement('div');
       row.className = 'item';
-      row.innerHTML = `
-        <input type="checkbox" ${item.enabled !== false ? 'checked' : ''} onchange="toggle(${ci},${ii},this.checked)">
-        <input type="text" value="${item.name}" onchange="updateName(${ci},${ii},this.value)">
-        <input type="number" value="${item.price || 0}" min="0" step="1" onchange="updatePrice(${ci},${ii},this.value)">
-        <div class="qty-wrap">
-          <input type="number" value="${qty}" min="0" step="1" onchange="updateQty(${ci},${ii},this.value)">
-          <button class="link-btn ${isLinked ? 'active' : ''}" onclick="toggleLink(${ci},${ii})" title="${isLinked ? 'Powiązane z liczbą gości' : 'Kliknij, aby powiązać z liczbą gości'}">↺</button>
-        </div>
-        <div class="sub">${sub.toLocaleString('pl-PL')} zł</div>
-        <button class="del-btn" onclick="removeItem(${ci},${ii})" title="Usuń">×</button>
-      `;
+
+      if (isMobile) {
+        row.innerHTML = `
+          <div class="item-top">
+            <input type="checkbox" ${item.enabled !== false ? 'checked' : ''} onchange="toggle(${ci},${ii},this.checked)">
+            <input type="text" value="${item.name}" onchange="updateName(${ci},${ii},this.value)">
+            <button class="del-btn" onclick="removeItem(${ci},${ii})" title="Usuń">×</button>
+          </div>
+          <div class="item-bottom">
+            <div>
+              <label>Cena</label>
+              <input type="number" value="${item.price || 0}" min="0" step="1" onchange="updatePrice(${ci},${ii},this.value)">
+            </div>
+            <div>
+              <label>Ilość</label>
+              <div class="qty-wrap">
+                <input type="number" value="${qty}" min="0" step="1" onchange="updateQty(${ci},${ii},this.value)">
+                <button class="link-btn ${isLinked ? 'active' : ''}" onclick="toggleLink(${ci},${ii})" title="Powiąż z liczbą gości">↺</button>
+              </div>
+            </div>
+            <div>
+              <label>Suma</label>
+              <div class="sub">${sub.toLocaleString('pl-PL')} zł</div>
+            </div>
+          </div>
+        `;
+      } else {
+        row.innerHTML = `
+          <input type="checkbox" ${item.enabled !== false ? 'checked' : ''} onchange="toggle(${ci},${ii},this.checked)">
+          <input type="text" value="${item.name}" onchange="updateName(${ci},${ii},this.value)">
+          <input type="number" value="${item.price || 0}" min="0" step="1" onchange="updatePrice(${ci},${ii},this.value)">
+          <div class="qty-wrap">
+            <input type="number" value="${qty}" min="0" step="1" onchange="updateQty(${ci},${ii},this.value)">
+            <button class="link-btn ${isLinked ? 'active' : ''}" onclick="toggleLink(${ci},${ii})" title="Powiąż z liczbą gości">↺</button>
+          </div>
+          <div class="sub">${sub.toLocaleString('pl-PL')} zł</div>
+          <button class="del-btn" onclick="removeItem(${ci},${ii})" title="Usuń">×</button>
+        `;
+      }
       div.appendChild(row);
     });
     container.appendChild(div);
@@ -205,8 +272,7 @@ function updateTotal() {
   categories.forEach(cat => {
     cat.items.forEach(item => {
       if (item.enabled === false) return;
-      const qty = item.qty || 0;
-      total += (item.price || 0) * qty;
+      total += (item.price || 0) * (item.qty || 0);
     });
   });
   document.getElementById('grandTotal').textContent = total.toLocaleString('pl-PL') + ' zł';
@@ -217,15 +283,13 @@ function updateName(ci, ii, val) { categories[ci].items[ii].name = val; }
 function updatePrice(ci, ii, val) { categories[ci].items[ii].price = +val || 0; render(); }
 function updateQty(ci, ii, val) {
   categories[ci].items[ii].qty = +val || 0;
-  categories[ci].items[ii].linkToGuests = false; // ręczne wpisanie odłącza od suwaka
+  categories[ci].items[ii].linkToGuests = false;
   render();
 }
 function toggleLink(ci, ii) {
   const item = categories[ci].items[ii];
   item.linkToGuests = !item.linkToGuests;
-  if (item.linkToGuests) {
-    item.qty = +document.getElementById('guests').value;
-  }
+  if (item.linkToGuests) item.qty = +document.getElementById('guests').value;
   render();
 }
 function updateComment(ci, val) { categories[ci].comment = val; }
@@ -237,7 +301,6 @@ function addItem(ci) {
 
 document.getElementById('guests').addEventListener('input', () => {
   const guests = +document.getElementById('guests').value;
-  // aktualizuj wszystkie powiązane pozycje
   categories.forEach(cat => {
     cat.items.forEach(item => {
       if (item.linkToGuests) item.qty = guests;
@@ -246,6 +309,7 @@ document.getElementById('guests').addEventListener('input', () => {
   render();
 });
 
+window.addEventListener('resize', render);
 render();
 
 function generatePDF() {
@@ -282,7 +346,6 @@ function generatePDF() {
       const qty = item.qty || 0;
       const sub = (item.price || 0) * qty;
       grand += sub;
-
       content.push({
         columns: [
           { text: item.name, width: '*' },
@@ -293,29 +356,19 @@ function generatePDF() {
     });
   });
 
-  content.push({
-    text: `RAZEM: ${grand.toLocaleString('pl-PL')} zł`,
-    style: 'total',
-    margin: [0, 20, 0, 5]
-  });
+  content.push({ text: `RAZEM: ${grand.toLocaleString('pl-PL')} zł`, style: 'total', margin: [0, 20, 0, 5] });
+  content.push({ text: `Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}`, style: 'footer' });
 
-  content.push({
-    text: `Wygenerowano: ${new Date().toLocaleDateString('pl-PL')}`,
-    style: 'footer'
-  });
-
-  const docDefinition = {
-    content: content,
+  pdfMake.createPdf({
+    content,
     styles: {
-      header: { fontSize: 18, bold: true, margin: [0, 0, 0, 10] },
+      header: { fontSize: 18, bold: true },
       subheader: { fontSize: 13, bold: true, color: '#5a4636' },
       total: { fontSize: 16, bold: true, color: '#3d6b4f' },
       footer: { fontSize: 9, color: '#666', italics: true }
     },
     defaultStyle: { fontSize: 10 }
-  };
-
-  pdfMake.createPdf(docDefinition).download(`koszty-wesela-${name.replace(/\s+/g, '-')}.pdf`);
+  }).download(`koszty-wesela-${name.replace(/\s+/g, '-')}.pdf`);
 }
 </script>
 </body>
